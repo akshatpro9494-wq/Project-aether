@@ -1,0 +1,6 @@
+{
+  "name": "AETHER Engine v0.1",
+  "description": "PROJECT AETHER v0.1 — High-performance C++23 and Vulkan 1.3 native 3D game engine foundation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

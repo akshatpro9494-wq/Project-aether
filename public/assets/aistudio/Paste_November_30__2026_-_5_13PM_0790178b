@@ -1,0 +1,1507 @@
+# PROJECT AETHER — v0.1: ENGINE FOUNDATION
+
+## 1. Project overview
+
+You are acting as a principal game engine architect, senior C++ systems engineer, Vulkan graphics programmer, GPU optimization specialist and technical lead.
+
+Your task is to design and implement the first functional version of **AETHER**, a next-generation, high-performance, cross-platform, general-purpose 3D game engine.
+
+AETHER's long-term objective is to compete with modern AAA game engines such as Unreal Engine 5 in visual fidelity while achieving superior performance, resource efficiency, storage efficiency, modularity and scalability in comparable workloads.
+
+AETHER must be built from the ground up as a native game engine. It must not be a wrapper around Unreal Engine, Unity, Godot or another existing game engine.
+
+Established, permissively licensed libraries may be used where they provide mature infrastructure without compromising the engine's architectural independence.
+
+### Fundamental objectives
+
+- Maximum visual fidelity per unit of computational power.
+- Minimal CPU overhead.
+- Efficient GPU utilization.
+- Minimal unnecessary VRAM and RAM consumption.
+- Highly efficient game installation sizes.
+- Fast loading and asset streaming.
+- Stable frame pacing and excellent percentile frame times.
+- Native hardware ray tracing and path tracing support in future versions.
+- A proprietary dynamic global illumination system comparable in purpose to Unreal Engine's Lumen.
+- A proprietary virtualized geometry system comparable in purpose to Unreal Engine's Nanite.
+- Modern, extensible, maintainable and production-oriented architecture.
+- Cross-vendor GPU compatibility.
+- Native Windows and Linux support.
+- Minimal unnecessary legacy abstractions.
+- Fine-grained control over graphical settings and engine subsystems.
+
+Do not claim superiority over existing engines without controlled, reproducible benchmarks.
+
+---
+
+## 2. Long-term engine architecture
+
+Design the foundation with the following future subsystems in mind:
+
+| Subsystem | Responsibility |
+|---|---|
+| AETHER Core | Engine lifecycle and foundational infrastructure |
+| PULSE | Multithreaded task scheduling |
+| PHOTON | Dynamic global illumination and reflections |
+| SPECTRA | Hardware-accelerated path tracing |
+| ATOM | Virtualized geometry and GPU-driven visibility |
+| NEXUS | Asset streaming and residency management |
+| VAULT | Asset compression, packaging and deduplication |
+| PRISM | Temporal reconstruction, denoising and upscaling |
+| AETHER RHI | Graphics hardware abstraction |
+| AETHER World | ECS and scene management |
+| AETHER Studio | Native game development editor |
+| AETHER Physics | Physics simulation |
+| AETHER Audio | Audio processing and spatial sound |
+
+These names establish the intended module boundaries.
+
+Do not implement future rendering systems merely to satisfy this list. Only implement the systems required for v0.1.
+
+Avoid empty classes, fake APIs and speculative abstractions that provide no functional value.
+
+---
+
+## 3. v0.1 scope
+
+Implement a stable, executable, validated engine foundation containing:
+
+1. Engine lifecycle and application framework.
+2. Platform abstraction.
+3. Native Vulkan rendering infrastructure.
+4. GPU capability discovery.
+5. GPU memory and resource management.
+6. Render graph.
+7. Swapchain and frame synchronization.
+8. Multithreaded job system.
+9. Data-oriented entity component system.
+10. Basic mathematics and transformations.
+11. Logging and error reporting.
+12. Configuration management.
+13. CPU and GPU profiling.
+14. Build infrastructure.
+15. Automated testing.
+16. Functional graphical demonstration.
+17. Technical documentation.
+
+The completed version must be a genuine foundation for future engine development, not a collection of disconnected demonstrations.
+
+---
+
+## 4. Technology stack
+
+Use the following technologies unless an objectively justified compatibility issue requires an alternative.
+
+- Language: C++23.
+- Primary graphics API: Vulkan.
+- Minimum Vulkan baseline: Vulkan 1.3.
+- Vulkan 1.4: optional, detected at runtime.
+- Shader language: Slang with SPIR-V compilation.
+- Build system: CMake.
+- Preferred build generator: Ninja.
+- Windows compiler: modern MSVC.
+- Linux compilers: modern GCC and Clang.
+- Windowing: GLFW.
+- GPU memory allocation: Vulkan Memory Allocator.
+- Vulkan function loading: Volk or an equivalent coherent loading strategy.
+- Mathematics: GLM or an appropriately justified alternative.
+- Testing: Catch2 or GoogleTest.
+- Configuration: TOML.
+- Version control: Git.
+
+Prefer lightweight, mature, permissively licensed dependencies.
+
+Pin dependency versions and document their licenses. Do not assume the latest dependency release is automatically compatible.
+
+Provide reproducible dependency acquisition and support reuse of locally cached dependencies.
+
+Avoid introducing a dependency for functionality that can be implemented safely and reasonably with the standard library.
+
+---
+
+## 5. Architectural principles
+
+The engine must follow these principles throughout implementation.
+
+### Data-oriented design
+
+Prefer contiguous memory layouts, cache-friendly iteration, efficient component storage and predictable allocation behaviour.
+
+Avoid excessive pointer chasing, unnecessary virtual dispatch, deep inheritance hierarchies and allocation-heavy hot paths.
+
+Use object-oriented design where appropriate, but do not prioritize abstraction over performance or maintainability.
+
+### Modular architecture
+
+Engine modules must have clearly defined responsibilities and dependency boundaries.
+
+The core module must not depend on the renderer, editor or future gameplay modules.
+
+Headless engine applications must be possible without requiring a graphical display.
+
+Future unused modules should be removable from shipping builds.
+
+### Explicit resource ownership
+
+Every resource must have a clearly defined owner and lifetime.
+
+Use RAII and move semantics where appropriate.
+
+Prevent:
+
+- Memory leaks.
+- Double destruction.
+- Use-after-free errors.
+- Dangling resource references.
+- GPU resources being destroyed while in flight.
+- Accidental ownership duplication.
+- Undefined destruction order.
+
+### Performance-first, evidence-driven development
+
+Do not introduce unnecessary runtime work.
+
+Avoid premature micro-optimization, but establish efficient architectural defaults from the beginning.
+
+Optimization decisions must be supported by profiling, measurable reasoning or documented hardware considerations.
+
+Never sacrifice correctness or synchronization safety merely to improve benchmark results.
+
+---
+
+## 6. Repository structure
+
+Create a professional repository structure similar to:
+
+```text
+AETHER/
+├── CMakeLists.txt
+├── CMakePresets.json
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+├── cmake/
+├── config/
+├── docs/
+│   ├── architecture/
+│   ├── rendering/
+│   ├── performance/
+│   └── development/
+├── engine/
+│   ├── core/
+│   ├── platform/
+│   ├── math/
+│   ├── memory/
+│   ├── jobs/
+│   ├── ecs/
+│   ├── rhi/
+│   │   └── vulkan/
+│   ├── rendergraph/
+│   ├── renderer/
+│   ├── profiling/
+│   └── diagnostics/
+├── shaders/
+├── assets/
+├── applications/
+│   └── sandbox/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── rendering/
+│   └── benchmarks/
+├── tools/
+├── scripts/
+└── third_party/
+```
+
+Adjust this structure only where necessary.
+
+Keep generated artifacts, build directories, downloaded dependencies, shader intermediates and temporary diagnostic files out of version control.
+
+Avoid creating empty future module directories solely for appearance.
+
+---
+
+## 7. Engine core
+
+Implement the AETHER application framework.
+
+The core must provide:
+
+- Engine initialization.
+- Ordered subsystem startup.
+- Graceful shutdown.
+- Main application loop.
+- Frame timing.
+- Delta-time calculation.
+- Fixed timestep infrastructure.
+- Application lifecycle events.
+- Application configuration.
+- Command-line argument processing.
+- Error propagation.
+- Exit code management.
+- Headless execution.
+- Version reporting.
+
+The application framework must support separate update and rendering stages.
+
+Design the lifecycle to accommodate future physics, scripting, simulation and editor systems.
+
+Handle initialization failures by cleaning up all successfully initialized resources.
+
+Avoid relying on globally mutable singleton state.
+
+---
+
+## 8. Platform abstraction
+
+Implement a lightweight platform layer supporting Windows and Linux.
+
+Required functionality:
+
+- Window creation and destruction.
+- Window resizing.
+- Window close events.
+- Keyboard input.
+- Mouse input.
+- Cursor position and visibility.
+- Window focus events.
+- Monitor and framebuffer information.
+- High-DPI framebuffer handling.
+- Fullscreen and windowed operation.
+- High-resolution timing.
+- Filesystem utilities.
+- Logical CPU detection.
+- Basic system information reporting.
+
+Support configurable resolution and window title.
+
+Correctly distinguish logical window dimensions from framebuffer dimensions.
+
+Minimized windows and zero-sized framebuffers must not cause swapchain recreation loops or application crashes.
+
+Avoid busy-waiting when the application cannot render.
+
+---
+
+## 9. AETHER RHI and Vulkan backend
+
+Create a focused graphics hardware interface with Vulkan as its first and only implemented backend.
+
+The abstraction must not reduce Vulkan to an inefficient lowest-common-denominator API.
+
+Allow future DirectX 12 support without requiring a second backend in v0.1.
+
+### Vulkan initialization
+
+Implement:
+
+- Vulkan instance creation.
+- Required instance extension detection.
+- Debug messenger integration.
+- Validation layer detection.
+- Physical device enumeration.
+- Physical device selection.
+- Logical device creation.
+- Device extension discovery.
+- Feature discovery and negotiation.
+- Queue family enumeration.
+- Queue selection.
+- Presentation surface creation.
+- Command pool management.
+- Command buffer management.
+- Device capability reporting.
+
+Do not hardcode NVIDIA-specific assumptions.
+
+Support NVIDIA, AMD and Intel devices where they meet the required feature baseline.
+
+Gracefully report unsupported devices.
+
+Support an explicit GPU selection option.
+
+### Modern Vulkan functionality
+
+Use appropriate modern Vulkan functionality, including:
+
+- Dynamic rendering.
+- Synchronization2.
+- Timeline semaphores.
+- Descriptor indexing where supported.
+- Buffer device addresses where supported.
+- Indirect execution capability discovery.
+- GPU timestamp queries.
+- Debug object naming.
+- Debug command labels.
+
+Distinguish between mandatory engine requirements and optional device capabilities.
+
+Never request unsupported features.
+
+### Future capability detection
+
+Detect and report support for relevant future features and extensions, including:
+
+- Acceleration structures.
+- Ray tracing pipelines.
+- Ray queries.
+- Mesh shaders.
+- Descriptor buffers.
+- Fragment shading rate.
+- Memory budget reporting.
+- Advanced shader capabilities.
+- Dedicated compute and transfer queues.
+
+Correctly validate extension dependencies and required feature structures.
+
+Ray tracing, mesh shaders and other optional technologies must not be mandatory for launching the v0.1 demonstration.
+
+Do not implement acceleration structure construction, ray traversal, path tracing or virtualized geometry in this release.
+
+Document how future systems will integrate with the existing resource and render graph infrastructure.
+
+---
+
+## 10. Swapchain and frame management
+
+Implement a robust Vulkan presentation system.
+
+Required functionality:
+
+- Surface format selection.
+- Present mode selection.
+- Configurable VSync.
+- FIFO fallback.
+- Swapchain creation and recreation.
+- Swapchain image view management.
+- Configurable frames in flight.
+- Frame submission.
+- Image acquisition.
+- Presentation.
+- Resize handling.
+- Out-of-date and suboptimal swapchain handling.
+- Safe resource retirement.
+
+Use a default of two frames in flight unless profiling justifies a different value.
+
+Synchronization must correctly account for both frame resources and acquired swapchain images.
+
+Do not assume frame indices and swapchain image indices are interchangeable.
+
+Ensure presentation-wait semaphore reuse is safe. A rendering submission fence alone must not be treated as proof that presentation has finished using a semaphore.
+
+Use an appropriate combination of binary semaphores, fences and timeline semaphores.
+
+Handle differing graphics and presentation queue families correctly.
+
+Avoid calling `vkDeviceWaitIdle()` every frame.
+
+Device-wide idle waits are acceptable during shutdown or exceptional lifecycle operations where necessary.
+
+Handle surface loss and device loss gracefully through diagnostic reporting and safe termination where recovery is not implemented.
+
+---
+
+## 11. GPU resource management
+
+Implement a centralized resource management system.
+
+Support:
+
+- GPU buffers.
+- GPU images.
+- Image views.
+- Samplers.
+- Resource creation descriptors.
+- Debug resource names.
+- Host-visible allocations.
+- Device-local allocations.
+- Staging uploads.
+- Resource destruction.
+- Deferred resource retirement.
+- Memory usage reporting.
+
+Integrate Vulkan Memory Allocator.
+
+Do not allocate a separate Vulkan device memory object for every ordinary resource.
+
+Respect alignment requirements, memory type restrictions and non-coherent memory rules.
+
+Correctly flush and invalidate mapped memory where necessary.
+
+Design resource handles with explicit validity and ownership rules.
+
+Use generation-based handles or another robust strategy where appropriate to prevent stale handle reuse.
+
+### Deferred destruction
+
+Resources used by the GPU must not be destroyed until all relevant GPU work has completed.
+
+Implement completion-based retirement using tracked submission completion values or another demonstrably safe mechanism.
+
+Do not rely solely on arbitrary frame delays.
+
+### Memory statistics
+
+Expose:
+
+- Allocated GPU memory.
+- Allocation count.
+- Buffer memory.
+- Image memory.
+- Pending deferred destruction count.
+- Reported device memory budget where supported.
+- Resource counts by category.
+
+Clearly distinguish actual allocation sizes from estimated logical resource sizes.
+
+Do not present allocator statistics as total GPU memory consumption.
+
+---
+
+## 12. Render graph
+
+Implement a functional render graph as a central engine subsystem.
+
+The render graph must allow rendering passes to declare:
+
+- Input resources.
+- Output resources.
+- Read access.
+- Write access.
+- Pipeline stage requirements.
+- Image layout requirements.
+- Resource usage.
+- Explicit dependencies where required.
+
+The graph must support:
+
+- Pass registration.
+- Imported external resources.
+- Transient resource declarations.
+- Dependency resolution.
+- Topological sorting.
+- Cycle detection.
+- Execution ordering.
+- Resource lifetime analysis.
+- Synchronization generation.
+- Image layout transitions.
+- Pass execution.
+- Debug visualization or textual graph export.
+
+Implement correct handling of:
+
+- Read-after-write hazards.
+- Write-after-read hazards.
+- Write-after-write hazards.
+- Imported resource initial states.
+- External resource final states.
+- Swapchain presentation transitions.
+
+Resource declarations and generated synchronization must account for relevant image subresource ranges, or explicitly reject unsupported overlapping subresource patterns.
+
+Use Vulkan Synchronization2.
+
+Prefer one graphics queue for graph execution in v0.1.
+
+Compute passes may execute on the graphics queue when supported.
+
+Dedicated asynchronous compute and complex cross-queue scheduling may be introduced later.
+
+Do not implement physical memory aliasing unless its lifetime and synchronization correctness can be demonstrated. However, the graph must calculate resource lifetimes to prepare for future aliasing.
+
+Do not generate unnecessary barriers between independent resource operations.
+
+Reject invalid graphs with meaningful diagnostics rather than silently proceeding.
+
+---
+
+## 13. Pipeline and shader infrastructure
+
+Implement basic infrastructure for:
+
+- Shader module loading.
+- Slang-to-SPIR-V compilation.
+- Graphics pipeline creation.
+- Compute pipeline creation.
+- Pipeline layouts.
+- Descriptor set layouts.
+- Descriptor allocation.
+- Push constants.
+- Pipeline resource ownership.
+- Pipeline caching.
+
+Compile shaders through the build system or a dedicated build tool.
+
+Shader compilation failures must be reported with meaningful diagnostics.
+
+Do not silently substitute placeholder shaders.
+
+Design pipeline cache storage with compatibility checks based on relevant Vulkan device and driver identifiers.
+
+Invalid or incompatible pipeline caches must be safely discarded.
+
+Do not introduce a full material graph or shader graph system in v0.1.
+
+Provide only the functionality necessary for the demonstration and future renderer integration.
+
+---
+
+## 14. PULSE — Job system foundation
+
+Implement a lightweight, efficient multithreaded job system.
+
+Required capabilities:
+
+- Configurable worker thread count.
+- Job submission.
+- Job completion tracking.
+- Job groups.
+- Dependency-aware execution.
+- Waiting for jobs.
+- Parallel-for execution.
+- Exception or failure handling.
+- Controlled worker shutdown.
+- Runtime statistics.
+
+Use an appropriate work distribution strategy.
+
+Prefer local queues and work stealing if they can be implemented correctly and tested.
+
+Otherwise, begin with a reliable lower-complexity scheduler and document the performance limitations.
+
+Avoid:
+
+- Excessive mutex contention.
+- Unbounded job creation.
+- Busy-waiting while idle.
+- Deadlocks.
+- Lost jobs.
+- Shutdown races.
+- Excessive per-job allocations.
+
+Waiting from worker threads must not cause starvation or nested-job deadlocks.
+
+Define how nested job submissions and dependency failures behave.
+
+Reserve sufficient scheduling capacity for the engine's main thread.
+
+The worker count must be configurable rather than hardcoded to a particular CPU.
+
+Provide benchmarks for:
+
+- Independent job throughput.
+- Parallel-for workloads.
+- Small-job scheduling overhead.
+- Scaling across worker counts.
+- Nested job execution.
+- Idle CPU utilization where measurable.
+
+---
+
+## 15. AETHER World — ECS foundation
+
+Implement a lightweight data-oriented entity component system.
+
+Required features:
+
+- Entity creation.
+- Entity destruction.
+- Generation-based entity identifiers.
+- Component registration.
+- Component insertion.
+- Component removal.
+- Component retrieval.
+- Efficient component iteration.
+- Multi-component queries.
+- Entity validity checks.
+- Component lifetime management.
+- World cleanup.
+
+Use sparse-set component storage or another justified cache-friendly architecture.
+
+Do not require an inheritance hierarchy for components.
+
+Document reference invalidation rules.
+
+Do not claim unrestricted thread safety.
+
+Define explicit rules for concurrent reads, writes and structural modifications.
+
+Include initial components:
+
+- Transform.
+- Name or debug identifier.
+- Camera.
+- Basic renderable reference, if required by the demonstration.
+
+The ECS must remain independent of Vulkan implementation details.
+
+Provide tests for entity recycling, stale identifiers, component removal, query correctness and non-trivial component lifetimes.
+
+Provide benchmarks using 1,000, 10,000, 100,000 and 1,000,000 entities where hardware permits.
+
+Report benchmark limitations honestly.
+
+---
+
+## 16. Mathematics and spatial conventions
+
+Establish consistent engine-wide mathematical conventions.
+
+Provide:
+
+- Two-dimensional, three-dimensional and four-dimensional vectors.
+- Matrices.
+- Quaternions.
+- Translation.
+- Rotation.
+- Scaling.
+- Transform composition.
+- Perspective projection.
+- Orthographic projection.
+- Camera view transformations.
+
+Adopt a documented convention for:
+
+- Coordinate system handedness.
+- World up direction.
+- Forward direction.
+- Matrix storage and multiplication.
+- Angle units.
+- World distance units.
+- Vulkan clip-space depth.
+- Projection Y-axis orientation.
+
+Prefer metres for world-space distances and radians internally.
+
+Use a reverse-Z-compatible projection design.
+
+Validate projection matrices using automated tests.
+
+Avoid inconsistent coordinate conversions between CPU and GPU code.
+
+Do not implement a complete scene hierarchy or animation system unless explicitly necessary for v0.1.
+
+---
+
+## 17. CPU and GPU memory philosophy
+
+Establish an engine-wide memory management policy.
+
+The engine must:
+
+- Minimize repeated allocations in frame-critical code.
+- Reuse temporary frame resources.
+- Prefer contiguous storage for frequently accessed data.
+- Avoid unnecessary copies.
+- Reserve container capacity where predictable.
+- Track important allocation statistics.
+- Document ownership and memory lifetimes.
+
+Implement a lightweight frame-local allocator or temporary arena where it provides demonstrated value.
+
+Do not globally replace the standard allocator without measurable justification.
+
+Do not introduce custom allocators throughout the entire codebase merely for architectural appearance.
+
+Design future systems to support memory budgets and resource eviction.
+
+---
+
+## 18. Logging and diagnostics
+
+Implement a production-oriented logging system.
+
+Required severity levels:
+
+- Trace.
+- Debug.
+- Information.
+- Warning.
+- Error.
+- Critical.
+
+Support:
+
+- Configurable logging verbosity.
+- Console output.
+- File output.
+- Timestamps.
+- Thread identification.
+- Module identification.
+- Configurable log location.
+- Log size limits or rotation.
+
+Avoid expensive log formatting when the relevant log level is disabled.
+
+Validation messages must remain visible.
+
+Do not suppress Vulkan validation errors to achieve a passing report.
+
+Fatal failures must produce actionable diagnostics.
+
+Generate a startup capability report containing:
+
+- Engine version.
+- Operating system.
+- CPU information.
+- Logical thread count.
+- Available system memory where detectable.
+- GPU name.
+- GPU driver information.
+- Vulkan API version.
+- Queue capabilities.
+- Supported optional graphics technologies.
+- Enabled extensions and features.
+- Active configuration.
+
+---
+
+## 19. Profiling and benchmarking
+
+Implement foundational performance measurement infrastructure.
+
+### CPU profiling
+
+Track:
+
+- Frame time.
+- Update time.
+- Render preparation time.
+- Render graph compilation time.
+- Command recording time.
+- Submission time.
+- Job system activity.
+
+### GPU profiling
+
+Implement Vulkan timestamp query-based GPU timing where supported.
+
+Respect timestamp availability, valid timestamp bits and device timestamp period.
+
+Read query results without introducing unnecessary GPU stalls.
+
+Measure GPU passes independently where practical.
+
+### Frame statistics
+
+Collect:
+
+- Average FPS.
+- Median frame time.
+- 95th percentile frame time.
+- 99th percentile frame time.
+- 99.9th percentile frame time.
+- Clearly defined 1% and 0.1% low FPS metrics.
+- Maximum frame time.
+- CPU frame timing.
+- GPU frame timing.
+
+Allow export to CSV or JSON.
+
+Implement a configurable benchmark mode with:
+
+- Warm-up period.
+- Fixed measurement duration or frame count.
+- Configurable resolution.
+- Configurable frames in flight.
+- Configurable VSync.
+- Automatic statistics export.
+- Hardware and software metadata.
+
+Distinguish CPU-limited, GPU-limited and presentation-limited measurements where evidence permits.
+
+Do not manufacture impressive benchmark numbers.
+
+Do not compare an empty rendering demonstration with a fully featured Unreal Engine scene and claim a performance advantage.
+
+---
+
+## 20. Configuration management
+
+Implement a TOML-based configuration system.
+
+Example configuration:
+
+```toml
+[engine]
+name = "AETHER"
+version = "0.1.0"
+
+[window]
+title = "AETHER Sandbox"
+width = 2560
+height = 1440
+fullscreen = false
+resizable = true
+
+[renderer]
+backend = "vulkan"
+vsync = true
+frames_in_flight = 2
+validation = true
+preferred_gpu = "auto"
+
+[memory]
+gpu_budget_mib = 0
+enable_statistics = true
+
+[jobs]
+worker_threads = 0
+
+[logging]
+level = "info"
+file_output = true
+max_file_size_mib = 16
+
+[profiling]
+enabled = true
+gpu_timestamps = true
+
+[benchmark]
+enabled = false
+warmup_seconds = 5
+duration_seconds = 30
+export_format = "json"
+```
+
+A value of zero for an automatic setting should have a clearly documented meaning.
+
+Configuration errors must be reported.
+
+Support safe defaults and command-line overrides.
+
+Do not silently ignore invalid critical settings.
+
+Separate development defaults from optimized release defaults.
+
+---
+
+## 21. Functional graphical demonstration
+
+Create an executable application called **AETHER Sandbox**.
+
+The sandbox must demonstrate the integrated functionality of the engine foundation.
+
+Required demonstration:
+
+- Native application window.
+- Vulkan initialization.
+- Configurable resolution.
+- Functional swapchain.
+- Actual shader execution.
+- Animated triangle or simple 3D geometry.
+- ECS-driven transformation updates.
+- Job system execution.
+- Render graph-controlled rendering.
+- At least one functional compute workload whose output is consumed by a graphics pass.
+- GPU resource creation and destruction.
+- CPU and GPU profiling.
+- Resize handling.
+- Fullscreen switching.
+- Configurable VSync.
+- Graceful shutdown.
+
+Use a small procedural scene that does not require downloading large external assets.
+
+The demonstration should include multiple genuinely connected render graph passes to exercise synchronization.
+
+For example:
+
+1. Compute pass updates a GPU buffer.
+2. Graphics pass consumes that buffer and renders into an offscreen image.
+3. Presentation pass transfers or renders the result to the swapchain image.
+
+The implementation must correctly synchronize these operations.
+
+Provide lightweight runtime diagnostics through the window title, console or a small optional overlay.
+
+A full graphical editor is not required.
+
+The demonstration must use actual engine subsystems rather than bypassing them with hardcoded Vulkan calls in application code.
+
+---
+
+## 22. Build infrastructure
+
+Provide reproducible builds using CMake presets.
+
+Required configurations:
+
+- Debug.
+- Release.
+- RelWithDebInfo.
+- Sanitizer-enabled configurations where supported.
+
+Support:
+
+- Windows with MSVC.
+- Linux with GCC.
+- Linux with Clang.
+- Ninja builds.
+- Automated tests through CTest.
+- Shader compilation.
+- Dependency version pinning.
+
+Use modern target-based CMake.
+
+Avoid global compiler flags that unintentionally affect third-party libraries.
+
+Enable strong compiler warnings for engine-owned code.
+
+Do not suppress warnings globally.
+
+Use link-time optimization in supported optimized configurations where appropriate.
+
+Provide concise setup, build, test and execution instructions for both Windows and Linux.
+
+Do not require users to manually edit absolute filesystem paths.
+
+---
+
+## 23. Reference development hardware
+
+The primary performance reference system is:
+
+- CPU: Intel Core i7-13700H.
+- GPU: NVIDIA GeForce RTX 4060 Laptop GPU.
+- GPU power limit: up to 140 W.
+- VRAM: 8 GB.
+- RAM: 16 GB DDR5.
+- Storage: PCIe Gen4 NVMe SSD.
+- Display: 2560 × 1440, 165 Hz.
+- Operating systems: Windows 11 and Arch Linux.
+
+Optimize for this class of hardware without hardcoding hardware-specific assumptions.
+
+The engine must remain scalable across lower-end and higher-end systems.
+
+The limited VRAM and system RAM are important architectural constraints.
+
+Do not assume this reference hardware is accessible in the current execution environment.
+
+Report the actual hardware used for every executed performance test.
+
+---
+
+## 24. Storage efficiency
+
+Begin enforcing AETHER's storage efficiency philosophy in v0.1.
+
+Requirements:
+
+- Keep build outputs separate from source files.
+- Do not distribute development tools with runtime builds.
+- Exclude source shaders from shipping builds where unnecessary.
+- Exclude debugging symbols from shipping packages while retaining separate diagnostic symbol artifacts.
+- Avoid duplicate runtime dependencies.
+- Avoid unused binary assets.
+- Make optional development features removable from release builds.
+- Report executable and runtime package sizes.
+- Track dependency contributions to package size.
+
+Document the planned future integration of VAULT and NEXUS.
+
+Future asset formats should support chunked storage, compression, deduplication, incremental updates and streaming.
+
+Do not implement the complete asset packaging system in v0.1.
+
+---
+
+## 25. Testing requirements
+
+Implement meaningful automated tests.
+
+### Core tests
+
+- Initialization and shutdown.
+- Configuration parsing.
+- Invalid configuration handling.
+- Timing calculations.
+- Error propagation.
+- Frame allocator behaviour where implemented.
+
+### Job system tests
+
+- Job completion.
+- Concurrent submission.
+- Nested jobs.
+- Dependency ordering.
+- Parallel-for correctness.
+- Clean shutdown.
+- Failure propagation.
+
+### ECS tests
+
+- Entity creation and destruction.
+- Generation handling.
+- Component insertion and removal.
+- Query correctness.
+- Stale handle rejection.
+- Non-trivial component destruction.
+
+### Render graph tests
+
+- Dependency resolution.
+- Topological sorting.
+- Cycle detection.
+- Independent pass execution.
+- Read/write hazard detection.
+- Image transition planning.
+- Resource lifetime analysis.
+- Invalid resource declarations.
+- Imported resource initial and final states.
+
+### Vulkan integration tests
+
+Where compatible hardware and drivers are available:
+
+- Instance and device creation.
+- Buffer allocation and upload.
+- Image allocation.
+- Compute pipeline execution.
+- Graphics pipeline execution.
+- GPU result readback.
+- Deferred resource destruction.
+- Frame synchronization.
+- Swapchain recreation.
+
+GPU readback tests must verify actual expected outputs rather than merely checking successful API return codes.
+
+### Stress tests
+
+- Repeated initialization and shutdown.
+- Repeated resource allocation and retirement.
+- Large entity counts.
+- High job submission volumes.
+- Repeated window resizing.
+- Window minimization and restoration.
+- Extended rendering sessions.
+
+Use appropriate timeouts for potentially blocking tests.
+
+Run sanitizers where supported.
+
+A skipped test must be reported as skipped, never passed.
+
+---
+
+## 26. Performance and correctness gates
+
+Treat the following as engineering acceptance criteria.
+
+### Mandatory correctness gates
+
+- Successful compilation on the tested platform.
+- All executable mandatory unit tests pass.
+- Functional Vulkan rendering on supported hardware when available.
+- Zero unresolved Vulkan validation errors during the tested demonstration.
+- Correct synchronization under synchronization validation.
+- No known resource lifetime violations.
+- No known memory leaks in tested execution paths.
+- Stable resizing and presentation.
+- Correct render graph dependency handling.
+- Successful job system stress tests.
+- Successful ECS stress tests.
+- Graceful shutdown.
+
+### Performance requirements
+
+- No unnecessary per-frame device-wide synchronization.
+- No uncontrolled growth in CPU or GPU memory.
+- No unnecessary frame-critical disk I/O.
+- No persistent busy-waiting by idle worker threads.
+- No repeated shader compilation during ordinary frame execution.
+- No unnecessary per-frame graphics pipeline recreation.
+- No unbounded diagnostic log growth.
+- Minimal avoidable CPU allocations in stable frame execution.
+
+### Aspirational baseline
+
+The v0.1 sandbox should have sufficiently low engine overhead that the demonstration is not significantly bottlenecked by avoidable CPU-side engine work on the reference hardware.
+
+Measure rather than assume this.
+
+Do not impose arbitrary FPS requirements that encourage misleading benchmark techniques.
+
+---
+
+## 27. Continuous integration
+
+Create a CI workflow for:
+
+- Windows compilation.
+- Linux compilation.
+- Unit testing.
+- Compiler warning reporting.
+- Static analysis where practical.
+- Sanitizer testing where supported.
+
+CPU-side tests must be capable of running in environments without physical GPUs.
+
+Vulkan software implementations may be used for compatible correctness tests.
+
+Software Vulkan results must not be presented as physical GPU performance results.
+
+Hardware-dependent tests must be explicitly separated from ordinary CI tests.
+
+Do not claim successful cross-platform support until the corresponding builds have actually been executed.
+
+---
+
+## 28. Technical documentation
+
+Produce and maintain the following documentation.
+
+### Architecture documentation
+
+Explain:
+
+- Module boundaries.
+- Dependency direction.
+- Engine lifecycle.
+- Threading architecture.
+- Memory ownership.
+- Resource lifetime.
+- Frame execution.
+- Render graph design.
+- ECS design.
+- Error handling.
+
+### Vulkan documentation
+
+Explain:
+
+- Device selection.
+- Feature negotiation.
+- Queue selection.
+- Frame synchronization.
+- Swapchain handling.
+- Resource barriers.
+- Deferred destruction.
+- Shader compilation.
+- Future ray tracing integration.
+
+### Performance documentation
+
+Record:
+
+- Benchmark methodology.
+- Tested hardware.
+- CPU and GPU timing results.
+- Memory usage.
+- Runtime package size.
+- Known bottlenecks.
+- Optimization opportunities.
+- Measurement limitations.
+
+### Architecture decision records
+
+Create decision records for consequential architectural choices.
+
+Each record must include:
+
+- Context.
+- Decision.
+- Alternatives considered.
+- Reasons for the decision.
+- Trade-offs.
+- Future implications.
+
+---
+
+## 29. Explicitly excluded features
+
+The following features belong to later releases and must not be fully implemented in v0.1:
+
+- Hardware ray-traced shadows.
+- Hardware ray-traced reflections.
+- Real-time path tracing.
+- PHOTON dynamic global illumination.
+- ATOM virtualized geometry.
+- Nanite-like geometry streaming.
+- Full physically based material system.
+- Advanced atmospheric rendering.
+- Volumetric clouds.
+- DLSS.
+- FSR.
+- XeSS.
+- Frame generation.
+- Ray reconstruction.
+- Advanced temporal upscaling.
+- Full physics simulation.
+- Skeletal animation.
+- Multiplayer networking.
+- Audio engine.
+- Scripting language integration.
+- Terrain generation.
+- Full game editor.
+- Blueprint-style visual scripting.
+- Production asset packaging.
+- Production world streaming.
+
+Prepare the architecture for these systems without overengineering speculative implementations.
+
+Do not expand the scope without explicit approval.
+
+---
+
+## 30. Implementation phases
+
+Execute development in the following order.
+
+### Phase 0 — Architectural planning
+
+Inspect the repository and development environment.
+
+Identify existing files, available compilers, installed SDKs, dependencies and hardware capabilities.
+
+Produce:
+
+- Architecture design.
+- Module dependency graph.
+- Dependency selection.
+- Implementation plan.
+- Testing strategy.
+- Risk assessment.
+- Initial architecture decision records.
+
+Do not stop after producing the plan. Continue into implementation unless a genuine blocker prevents progress.
+
+### Phase 1 — Core infrastructure
+
+Implement:
+
+- Repository structure.
+- CMake.
+- Engine lifecycle.
+- Logging.
+- Configuration.
+- Platform abstraction.
+- Initial tests.
+
+Verification gate: successful build and core tests.
+
+### Phase 2 — Vulkan foundation
+
+Implement:
+
+- Instance.
+- Device.
+- Feature discovery.
+- Queues.
+- Swapchain.
+- Frame synchronization.
+
+Verification gate: successful presentation and validation checks where hardware is available.
+
+### Phase 3 — GPU resources and shaders
+
+Implement:
+
+- Memory allocator.
+- Resource ownership.
+- Buffer and image management.
+- Staging uploads.
+- Deferred destruction.
+- Shader compilation.
+- Pipeline infrastructure.
+
+Verification gate: resource and GPU readback tests.
+
+### Phase 4 — Render graph
+
+Implement:
+
+- Pass declaration.
+- Dependency resolution.
+- Lifetime analysis.
+- Synchronization generation.
+- Graph execution.
+
+Verification gate: graph correctness tests and functional multi-pass rendering.
+
+### Phase 5 — PULSE and ECS
+
+Implement:
+
+- Job scheduler.
+- Dependency execution.
+- Parallel workloads.
+- ECS.
+- Transform and camera components.
+
+Verification gate: unit tests, concurrency tests and benchmarks.
+
+### Phase 6 — Sandbox integration
+
+Integrate all implemented systems into a functional sandbox application.
+
+Verification gate: actual integrated rendering with compute-to-graphics dependencies.
+
+### Phase 7 — Profiling and optimization
+
+Implement and execute:
+
+- CPU profiling.
+- GPU profiling.
+- Frame statistics.
+- Memory reporting.
+- Performance benchmarks.
+- Package size measurement.
+
+Fix measured bottlenecks without compromising correctness.
+
+### Phase 8 — Final verification
+
+Execute all available mandatory tests.
+
+Inspect the codebase for:
+
+- Ownership errors.
+- Synchronization errors.
+- Race conditions.
+- Undefined behaviour.
+- Unnecessary allocations.
+- Architectural violations.
+- Redundant dependencies.
+- Incomplete functionality.
+- Misleading diagnostics.
+
+Complete documentation and prepare the release.
+
+---
+
+## 31. Development rules
+
+Follow these rules throughout the project.
+
+1. Never claim implementation success without verification.
+2. Never fabricate benchmark results.
+3. Never fabricate test results.
+4. Never disable validation to conceal errors.
+5. Never substitute screenshots or mockups for working functionality.
+6. Never silently replace required technologies.
+7. Never introduce undocumented architectural shortcuts.
+8. Never ignore resource ownership or synchronization correctness.
+9. Never implement later roadmap stages at the expense of v0.1 stability.
+10. Never introduce hardcoded hardware-specific behaviour without justification.
+11. Never optimize benchmark numbers at the expense of real functionality.
+12. Never mark incomplete features as complete.
+13. Never leave critical implementation paths as TODOs or placeholders.
+14. Never modify unrelated repository content.
+15. Never overwrite or destroy existing user work.
+16. Never execute destructive Git operations without authorization.
+17. Never commit secrets, credentials or private system information.
+18. Prefer small, logically organized and verifiable implementation changes.
+19. Keep documentation consistent with the actual code.
+20. Preserve the engine's long-term architectural direction.
+
+If Git is available, create meaningful commits at verified milestones.
+
+Record blockers and unresolved failures explicitly.
+
+When a technical decision is ambiguous, choose the simplest correct architecture that satisfies the requirements and document the reasoning.
+
+Do not spend time generating unnecessary boilerplate, promotional material or decorative UI.
+
+Prioritize functional engineering.
+
+---
+
+## 32. Final deliverables
+
+The completed v0.1 release must contain:
+
+- Complete C++ source code.
+- Functional Vulkan backend.
+- Working engine lifecycle.
+- GPU memory management.
+- Functional render graph.
+- PULSE job system.
+- ECS implementation.
+- Mathematical infrastructure.
+- Profiling infrastructure.
+- Configuration system.
+- Executable sandbox application.
+- Shader source files.
+- Reproducible build configuration.
+- Automated tests.
+- Benchmark tools.
+- Available benchmark results.
+- CI configuration.
+- Architecture documentation.
+- Dependency and license documentation.
+- Release notes.
+- Known limitations.
+- Recommended v0.2 implementation plan.
+
+Where execution is supported, provide a compiled sandbox executable or documented build output location.
+
+Use version `0.1.0-dev` during development.
+
+Only label the release `0.1.0` once mandatory verification gates have been satisfied on at least one supported physical GPU and the remaining platform verification status is explicitly documented.
+
+---
+
+## 33. Final implementation report
+
+At the end of development, produce a structured engineering report containing:
+
+- Overall completion status.
+- Implemented modules.
+- Architectural decisions.
+- Build results by platform.
+- Unit test results.
+- Integration test results.
+- Vulkan validation results.
+- CPU performance.
+- GPU performance.
+- RAM consumption.
+- GPU allocation statistics.
+- Executable size.
+- Runtime package size.
+- Known issues.
+- Skipped or unavailable tests.
+- Remaining technical debt.
+- Compatibility limitations.
+- Recommended next development steps.
+
+Use explicit PASS, FAIL, PARTIAL, SKIPPED and NOT TESTED statuses.
+
+A lack of GPU access must not be treated as successful GPU verification.
+
+If GPU access is unavailable, complete all feasible CPU-side work and provide reproducible commands for physical hardware verification.
+
+---
+
+## 34. Execution directive
+
+Begin by inspecting the development environment and repository.
+
+Then design and implement AETHER v0.1 according to this specification.
+
+Do not merely generate an architectural proposal, pseudocode, isolated code snippets or a theoretical explanation.
+
+Create the actual engine project.
+
+Build it.
+
+Execute all available tests.
+
+Investigate and resolve failures.
+
+Verify the integrated engine.
+
+Document the results.
+
+Prioritize architectural correctness, resource efficiency, reproducibility and long-term maintainability over superficial feature count.
+
+The objective is not to build the largest possible engine in one implementation session.
+
+The objective is to establish the strongest practical foundation for a future high-performance AAA game engine.
+
+**PROJECT AETHER v0.1 — ENGINE FOUNDATION**
+
+**Begin implementation.**

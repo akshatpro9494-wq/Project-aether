@@ -1,0 +1,91 @@
+name: AETHER CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  linux-gcc-and-sanitizers:
+    name: Linux GCC (Debug, Release, ASan+UBSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Build & Vulkan Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ libvulkan-dev vulkan-tools \
+            mesa-vulkan-drivers vulkan-validationlayers \
+            libglfw3-dev xvfb curl tar ca-certificates
+
+      - name: Fetch Slang Compiler
+        run: ./scripts/fetch_dependencies.sh --slang-only
+
+      - name: Configure & Build (Debug)
+        run: |
+          cmake --preset linux-gcc-debug
+          cmake --build --preset linux-gcc-debug
+
+      - name: Run CPU Unit Tests (No GPU required)
+        run: ctest --test-dir build/linux-gcc-debug -LE vulkan --output-on-failure
+
+      - name: Run Vulkan Integration Tests (Lavapipe Software Rasterizer)
+        run: ctest --test-dir build/linux-gcc-debug -L vulkan --output-on-failure
+
+      - name: Configure, Build & Test (ASan + UBSan)
+        run: |
+          cmake --preset linux-gcc-asan-ubsan
+          cmake --build --preset linux-gcc-asan-ubsan
+          ctest --test-dir build/linux-gcc-asan-ubsan -LE vulkan --output-on-failure
+
+      - name: Configure & Build (Release)
+        run: |
+          cmake --preset linux-gcc-release
+          cmake --build --preset linux-gcc-release
+
+  linux-clang:
+    name: Linux Clang
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Build & Vulkan Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build clang lld libvulkan-dev libglfw3-dev curl tar ca-certificates
+
+      - name: Fetch Slang Compiler
+        run: ./scripts/fetch_dependencies.sh --slang-only
+
+      - name: Configure, Build & Test (Clang Debug)
+        run: |
+          cmake --preset linux-clang-debug
+          cmake --build --preset linux-clang-debug
+          ctest --test-dir build/linux-clang-debug -LE vulkan --output-on-failure
+
+  windows-msvc:
+    name: Windows MSVC
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC & Ninja
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Vulkan SDK / Slang
+        shell: pwsh
+        run: |
+          $slangUrl = "https://github.com/shader-slang/slang/releases/download/v2026.23/slang-2026.23-windows-x86_64.zip"
+          New-Item -ItemType Directory -Force -Path third_party/cache/slang | Out-Null
+          Invoke-WebRequest -Uri $slangUrl -OutFile third_party/cache/slang.zip
+          Expand-Archive -Path third_party/cache/slang.zip -DestinationPath third_party/cache/slang -Force
+
+      - name: Configure & Build (Windows MSVC Release - Headless CPU Tests)
+        run: |
+          cmake -B build/windows-msvc-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DAETHER_ENABLE_VULKAN=OFF -DAETHER_BUILD_SANDBOX=OFF
+          cmake --build build/windows-msvc-release
+          ctest --test-dir build/windows-msvc-release --output-on-failure

@@ -1,0 +1,50 @@
+[engine]
+name = "AETHER"
+version = "0.1.0-dev"
+headless = false
+fixed_timestep_hz = 60.0
+max_frame_delta_seconds = 0.1
+
+[window]
+title = "AETHER Sandbox"
+width = 1280
+height = 720
+fullscreen = false
+resizable = true
+
+[renderer]
+backend = "vulkan"
+vsync = true
+frames_in_flight = 2
+validation = true
+preferred_gpu = "auto"
+pipeline_cache = true
+
+[memory]
+gpu_budget_mib = 0
+enable_statistics = true
+frame_arena_kib = 512
+
+[jobs]
+# 0 = auto-detect logical cores minus 1 reserved for main thread (minimum 1)
+worker_threads = 0
+
+[logging]
+level = "info"
+console_output = true
+file_output = true
+directory = "logs"
+max_file_size_mib = 16
+max_files = 3
+
+[profiling]
+enabled = true
+gpu_timestamps = true
+
+[benchmark]
+enabled = false
+warmup_seconds = 2.0
+duration_seconds = 5.0
+max_frames = 0
+export_format = "json"
+output_path = "benchmark_results/sandbox_benchmark.json"
